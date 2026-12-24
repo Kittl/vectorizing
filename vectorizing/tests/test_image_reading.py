@@ -107,6 +107,30 @@ def test_url_reader_preserves_request_and_decoding_contract(
     assert actual.tobytes() == image.tobytes()
 
 
+def test_url_reader_preserves_grayscale_png_alpha(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Decode grayscale PNGs without discarding or flattening their alpha."""
+    image = Image.new("LA", (3, 1))
+    image.putdata([(30, 0), (80, 128), (200, 255)])
+    encoded = BytesIO()
+    image.save(encoded, format="PNG")
+    monkeypatch.setattr(
+        read.requests,
+        "get",
+        Mock(return_value=SimpleNamespace(content=encoded.getvalue())),
+    )
+
+    actual = read.try_read_image_from_url("https://example.invalid/gray-alpha.png")
+
+    assert actual.mode == "RGBA"
+    assert list(actual.getdata()) == [
+        (30, 30, 30, 0),
+        (80, 80, 80, 128),
+        (200, 200, 200, 255),
+    ]
+
+
 def test_path_reader_accepts_path_objects(tmp_path: Path) -> None:
     """Read Path objects and normalize grayscale pixels to RGB."""
     path = tmp_path / "gray.png"

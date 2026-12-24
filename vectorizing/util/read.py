@@ -40,6 +40,7 @@ def convert_RGB_A(img: Image.Image) -> Image.Image:
     map = {
         "1": "RGB",
         "L": "RGB",
+        "LA": "RGBA",
         "P": "RGBA",
         "PA": "RGBA",
     }
